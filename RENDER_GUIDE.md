@@ -3,7 +3,22 @@
 Since your PC cannot be on 24/7, we are deploying this bot to **Render.com**.
 Because Render cannot run "Ollama" (it's too heavy for free servers), we modified the code to use **Groq** (Free & Fast) or **OpenAI**.
 
-## 1️⃣ Prepare Your Keys
+## 1️⃣ Push to GitHub (Required)
+
+Since I cannot create the repository for you, please follow these steps:
+
+1.  Go to **[github.com/new](https://github.com/new)** and create a new repository named `telegram-ollama-bot`.
+2.  **Do not** initialize with README, .gitignore, or License.
+3.  Open your terminal in the project folder and run:
+
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/telegram-ollama-bot.git
+git branch -M main
+git push -u origin main
+```
+*(Replace `YOUR_USERNAME` with your actual GitHub username)*
+
+## 2️⃣ Prepare Your Keys
 
 ### A. Get a Groq API Key (Free & Recommended)
 1. Go to [console.groq.com](https://console.groq.com) and sign up.

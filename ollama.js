@@ -1,7 +1,7 @@
 import axios from "axios";
 
-export async function askOllama(userMessage, productsText, userName) {
-  const prompt = `
+export async function askOllama(userMessage, productsText, userName, chatHistory = []) {
+  const systemPrompt = `
 أنت مساعد متجر ذكي.
 
 قواعد:
@@ -10,31 +10,26 @@ export async function askOllama(userMessage, productsText, userName) {
 - اذكر اسم الزبون (${userName}) دائمًا
 - الرد مناسب لتيليجرام
 
-المنتجات:
+المنتجات المتوفرة:
 ${productsText}
-
-سؤال المستخدم:
-${userMessage}
 `;
 
-  // Default to local Ollama if not configured
   const baseURL = process.env.AI_BASE_URL || "http://localhost:11434/api/generate";
-  const apiKey = process.env.AI_API_KEY || ""; 
+  const apiKey = process.env.AI_API_KEY || "";
   const model = process.env.AI_MODEL || process.env.OLLAMA_MODEL || "llama3";
-  
-  // Check if we are using Ollama (local) or a Cloud Provider (Groq/OpenAI compatible)
-  // Ollama standard API: /api/generate
-  // OpenAI/Groq standard API: /v1/chat/completions
 
   try {
     if (baseURL.includes("v1/chat/completions")) {
-      // OpenAI / Groq Format
+      // OpenAI / Groq Format (Supporting History)
+      const messages = [
+        { role: "system", content: systemPrompt },
+        ...chatHistory, // Past 10 messages
+        { role: "user", content: userMessage }
+      ];
+
       const res = await axios.post(baseURL, {
         model: model,
-        messages: [
-          { role: "system", content: "You are a helpful assistant." }, // Optional system prompt
-          { role: "user", content: prompt }
-        ],
+        messages: messages,
         stream: false
       }, {
         headers: {
@@ -45,10 +40,14 @@ ${userMessage}
       return res.data.choices[0].message.content;
 
     } else {
-      // Default Ollama Format
+      // Default Ollama Format (Simple prompt concatenation for history)
+      let fullPrompt = systemPrompt + "\n" +
+        chatHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join("\n") +
+        `User: ${userMessage}\nAssistant:`;
+
       const res = await axios.post(baseURL, {
         model: model,
-        prompt,
+        prompt: fullPrompt,
         stream: false
       });
       return res.data.response;
